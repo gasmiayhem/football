@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق التحديات الكروية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-emerald-500/30 p-4 text-center shadow-lg shadow-emerald-950/20">
+        <h1 class="text-2xl font-black text-emerald-400 tracking-wider">⚽ تحديات كروية</h1>
+        <p class="text-xs text-slate-400 mt-1">تحديات، أسئلة، وألعاب جماعية</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow p-4 max-w-md mx-auto w-full flex flex-col justify-center gap-6">
+        
+        <!-- Game Screen (Start Screen) -->
+        <div id="start-screen" class="space-y-6 text-center">
+            <div class="relative py-4">
+                <div class="absolute inset-0 bg-emerald-500/10 blur-xl rounded-full"></div>
+                <span class="text-6xl animate-bounce inline-block">🏆</span>
+                <h2 class="text-xl font-bold mt-4 text-slate-200">مرحباً بك في تحدي الملاعب!</h2>
+                <p class="text-sm text-slate-400 mt-1">اختر وضع اللعب وابدأ المتعة</p>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 p-4 rounded-2xl font-bold text-lg shadow-lg shadow-emerald-950/50 transition-transform active:scale-95 flex items-center justify-between px-6">
+                    <span>🎮 كويز الأسئلة الكروية</span>
+                    <span>◀</span>
+                </button>
+                <button onclick="startChallenge()" class="w-full bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 p-4 rounded-2xl font-bold text-lg shadow-lg shadow-amber-950/50 transition-transform active:scale-95 flex items-center justify-between px-6">
+                    <span>🔥 تحدي الـ 30 ثانية</span>
+                    <span>◀</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden space-y-4">
+            <div class="flex justify-between items-center text-sm text-slate-400">
+                <span id="quiz-progress">السؤال 1 من 5</span>
+                <span id="quiz-score" class="text-amber-400 font-bold">النقاط: 0</span>
+            </div>
+            
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl min-h-[140px] flex items-center justify-center text-center shadow-inner">
+                <h3 id="quiz-question" class="text-lg font-bold text-slate-100">تحميل السؤال...</h3>
+            </div>
+
+            <div id="quiz-options" class="space-y-2">
+                <!-- Options injected dynamically -->
+            </div>
+        </div>
+
+        <!-- Challenge Screen -->
+        <div id="challenge-screen" class="hidden space-y-6 text-center">
+            <div class="bg-slate-900 border border-amber-500/30 p-6 rounded-2xl shadow-lg relative overflow-hidden">
+                <div class="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                <span class="text-4xl block mb-2">⏱️</span>
+                <h3 id="challenge-title" class="text-xl font-bold text-amber-400 mb-4">تحدي الـ 30 ثانية</h3>
+                <p id="challenge-text" class="text-base text-slate-200 font-semibold leading-relaxed">اذكر 5 لاعبين لعبوا لريال مدريد وباريس سان جيرمان؟</p>
+            </div>
+
+            <div class="flex flex-col items-center gap-2">
+                <div id="timer" class="text-4xl font-black text-rose-500">30</div>
+                <p class="text-xs text-slate-400">أسرع قبل انتهاء الوقت!</p>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="nextChallenge()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 p-3 rounded-xl font-bold transition">تحدي آخر</button>
+                <button onclick="goHome()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white p-3 rounded-xl font-bold transition">الرئيسية</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center space-y-6">
+            <div>
+                <span class="text-6xl">🎉</span>
+                <h2 class="text-2xl font-black text-emerald-400 mt-4">انتهى التحدي!</h2>
+                <p id="final-score-text" class="text-lg mt-2 text-slate-300">أحسنت! لقد حصلت على 0 من 50 نقطة</p>
+            </div>
+
+            <button onclick="goHome()" class="w-full bg-slate-800 hover:bg-slate-700 p-4 rounded-2xl font-bold text-lg border border-slate-700">
+                العودة للشاشة الرئيسية
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer / Navigation -->
+    <footer class="bg-slate-900/50 border-t border-slate-900 p-4 text-center text-xs text-slate-500">
+        تطبيق كروي تفاعلي لتيليجرام • 2026
+    </footer>
+
+    <script>
+        const questions = [
+            { q: "من هو اللاعب الأكثر تتويجاً بالكرة الذهبية؟", o: ["ميسي", "رونالدو", "بيليه", "مارادونا"], a: "ميسي" },
+            { q: "كم عدد بطولات كأس العالم للبرازيل؟", o: ["3", "4", "5", "6"], a: "5" },
+            { q: "أي منتخب فاز بكأس العالم 2022؟", o: ["فرنسا", "الأرجنتين", "الكرواتيا", "المغرب"], a: "الأرجنتين" },
+            { q: "من هو الهداف التاريخي لدوري أبطال أوروبا؟", o: ["ميسي", "رونالدو", "بنزيمة", "ليفاندوفسكي"], a: "رونالدو" },
+            { q: "ما هو النادي الأكثر فوزاً بدوري أبطال أوروبا؟", o: ["برشلونة", "ميلان", "ريال مدريد", "ليفربول"], a: "ريال مدريد" }
+        ];
+
+        const challenges = [
+            "اذكر 5 لاعبين لعبوا لريال مدريد وباريس سان جيرمان؟",
+            "اذكر 5 منتخبات عربية شاركت في كأس العالم؟",
+            "اذكر 5 لاعبين فازوا بالكرة الذهبية (Ballon d'Or)؟",
+            "اذكر 5 أندية إنجليزية فازت بدوري أبطال أوروبا؟",
+            "اذكر 5 مدربين فازوا بدوري أبطال أوروبا؟"
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval;
+
+        function showScreen(screenId) {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('challenge-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function goHome() {
+            clearInterval(timerInterval);
+            showScreen('start-screen');
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            showScreen('quiz-screen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                showResult();
+                return;
+            }
+
+            const current = questions[currentQuestionIndex];
+            document.getElementById('quiz-progress').innerText = `السؤال ${currentQuestionIndex + 1} من ${questions.length}`;
+            document.getElementById('quiz-score').innerText = `النقاط: ${score}`;
+            document.getElementById('quiz-question').innerText = current.q;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            current.o.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full bg-slate-900 border border-slate-800 hover:border-emerald-500 hover:bg-slate-800/80 p-3 rounded-xl font-semibold text-right transition-all flex justify-between items-center px-4 active:scale-95 text-slate-300 hover:text-white";
+                btn.innerHTML = `<span>${opt}</span><span class="text-slate-600">●</span>`;
+                btn.onclick = () => checkAnswer(opt, current.a, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, correct, button) {
+            const btns = document.querySelectorAll('#quiz-options button');
+            btns.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                button.classList.remove('border-slate-800', 'bg-slate-900');
+                button.classList.add('border-emerald-500', 'bg-emerald-950/40', 'text-emerald-400');
+                button.querySelector('span:last-child').innerHTML = '✅';
+                score += 10;
+            } else {
+                button.classList.remove('border-slate-800', 'bg-slate-900');
+                button.classList.add('border-rose-500', 'bg-rose-950/40', 'text-rose-400');
+                button.querySelector('span:last-child').innerHTML = '❌';
+
+                btns.forEach(b => {
+                    if (b.innerText.includes(correct)) {
+                        b.classList.remove('border-slate-800');
+                        b.classList.add('border-emerald-500', 'text-emerald-400');
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuestion();
+            }, 1200);
+        }
+
+        function showResult() {
+            showScreen('result-screen');
+            document.getElementById('final-score-text').innerText = `أحسنت! لقد حصلت على ${score} من أصل ${questions.length * 10} نقطة 🎉`;
+        }
+
+        function startChallenge() {
+            showScreen('challenge-screen');
+            nextChallenge();
+        }
+
+        function nextChallenge() {
+            clearInterval(timerInterval);
+            const randomChallenge = challenges[Math.floor(Math.random() * challenges.length)];
+            document.getElementById('challenge-text').innerText = randomChallenge;
+
+            let timeLeft = 30;
+            const timerEl = document.getElementById('timer');
+            timerEl.innerText = timeLeft;
+            timerEl.className = "text-4xl font-black text-amber-400";
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = timeLeft;
+
+                if (timeLeft <= 10) {
+                    timerEl.className = "text-4xl font-black text-rose-500 animate-pulse";
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerEl.innerText = "انتهى الوقت! 🚨";
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
